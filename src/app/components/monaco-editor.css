@@ -1,0 +1,45 @@
+/* Monaco Editor custom styles */
+.monaco-editor-container {
+  border-radius: 0;
+}
+
+.monaco-editor .monaco-editor-background {
+  background-color: #111827 !important;
+}
+
+.monaco-editor .margin {
+  background-color: #111827 !important;
+}
+
+.monaco-editor .lines-content {
+  background-color: #111827 !important;
+}
+
+.monaco-editor .current-line {
+  background-color: #1f2937 !important;
+}
+
+.monaco-editor .line-numbers {
+  color: #6b7280 !important;
+}
+
+.monaco-editor .cursor {
+  color: #10b981 !important;
+}
+
+.monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(156, 163, 175, 0.3) !important;
+}
+
+.monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(156, 163, 175, 0.5) !important;
+}
+
+.monaco-editor .suggest-widget {
+  background-color: #1f2937 !important;
+  border: 1px solid #374151 !important;
+}
+
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row:hover {
+  background-color: #374151 !important;
+}

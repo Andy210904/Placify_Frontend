@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ArrowRight, Github, Star } from "lucide-react";
 
 interface HeroSectionProps {
@@ -36,10 +37,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({ className = "" }) => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
-            <button className=" pointer-events-auto group bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:shadow-xl hover:shadow-green-500/25 transition-all duration-300 hover:scale-105 flex items-center space-x-2">
+            <Link 
+              href="/register"
+              className=" pointer-events-auto group bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:shadow-xl hover:shadow-green-500/25 transition-all duration-300 hover:scale-105 flex items-center space-x-2"
+            >
               <span>Start Practicing</span>
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </button>
+            </Link>
             <button className="group border-2 border-green-500/30 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-green-500/10 hover:border-green-500/50 transition-all duration-300 hover:scale-105 flex items-center space-x-2">
               <Github className="h-5 w-5" />
               <span>View on GitHub</span>

@@ -1,5 +1,7 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   Play,
   Upload,
@@ -20,6 +22,16 @@ import {
   Terminal,
 } from "lucide-react";
 
+// Dynamically import Monaco Editor to avoid SSR issues
+const MonacoEditor = dynamic(() => import('../../components/MonacoEditor'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full bg-gray-900 flex items-center justify-center">
+      <div className="text-gray-400">Loading editor...</div>
+    </div>
+  ),
+});
+
 const ProblemPage = () => {
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
   const [code, setCode] = useState(`/**
@@ -31,6 +43,54 @@ var twoSum = function(nums, target) {
     
 };`);
   const [activeTab, setActiveTab] = useState("description");
+
+  const handleCodeChange = useCallback((newCode: string) => {
+    setCode(newCode);
+  }, []);
+
+  const handleLanguageChange = (newLanguage: string) => {
+    const languageTemplates: { [key: string]: string } = {
+      javascript: `/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number[]}
+ */
+var twoSum = function(nums, target) {
+    
+};`,
+      python3: `class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        `,
+      java: `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        
+    }
+}`,
+      cpp: `class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        
+    }
+};`,
+      c: `/**
+ * Note: The returned array must be malloced, assume caller calls free().
+ */
+int* twoSum(int* nums, int numsSize, int target, int* returnSize){
+    
+}`,
+      golang: `func twoSum(nums []int, target int) []int {
+    
+}`,
+      rust: `impl Solution {
+    pub fn two_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {
+        
+    }
+}`
+    };
+    
+    setSelectedLanguage(newLanguage);
+    setCode(languageTemplates[newLanguage] || '');
+  };
   type TestCase = {
     input: string;
     output: string;
@@ -51,21 +111,13 @@ var twoSum = function(nums, target) {
   const [isRunning, setIsRunning] = useState(false);
 
   const languages = [
-    { value: "javascript", label: "JavaScript" },
-    { value: "python3", label: "Python3" },
-    { value: "java", label: "Java" },
-    { value: "cpp", label: "C++" },
     { value: "c", label: "C" },
-    { value: "csharp", label: "C#" },
-    { value: "ruby", label: "Ruby" },
-    { value: "swift", label: "Swift" },
+    { value: "cpp", label: "C++" },
+    { value: "java", label: "Java" },
+    { value: "python3", label: "Python" },
+    { value: "javascript", label: "JavaScript" },
     { value: "golang", label: "Go" },
-    { value: "scala", label: "Scala" },
-    { value: "kotlin", label: "Kotlin" },
     { value: "rust", label: "Rust" },
-    { value: "php", label: "PHP" },
-    { value: "typescript", label: "TypeScript" },
-    { value: "racket", label: "Racket" },
   ];
 
   const problemData = {
@@ -175,20 +227,24 @@ You can return the answer in any order.`,
       <div className="border-b border-gray-700 px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <button className="p-1 hover:bg-gray-700 rounded">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
+            <Link href="/problemset">
+              <button className="p-1 hover:bg-gray-700 rounded transition-colors cursor-pointer flex items-center space-x-1 group">
+                <ChevronLeft className="h-5 w-5" />
+                <span className="text-sm text-gray-400 group-hover:text-white transition-colors hidden sm:block">
+                  Back to Problems
+                </span>
+              </button>
+            </Link>
             <div className="flex items-center space-x-2">
               <span className="text-sm text-gray-400">{problemData.id}.</span>
               <h1 className="text-lg font-medium">{problemData.title}</h1>
               <span
-                className={`px-2 py-1 rounded text-xs font-medium ${
-                  problemData.difficulty === "Easy"
+                className={`px-2 py-1 rounded text-xs font-medium ${problemData.difficulty === "Easy"
                     ? "bg-green-900 text-green-300"
                     : problemData.difficulty === "Medium"
-                    ? "bg-yellow-900 text-yellow-300"
-                    : "bg-red-900 text-red-300"
-                }`}
+                      ? "bg-yellow-900 text-yellow-300"
+                      : "bg-red-900 text-red-300"
+                  }`}
               >
                 {problemData.difficulty}
               </span>
@@ -215,41 +271,37 @@ You can return the answer in any order.`,
             <div className="flex space-x-4">
               <button
                 onClick={() => setActiveTab("description")}
-                className={`px-3 py-2 text-sm font-medium ${
-                  activeTab === "description"
+                className={`px-3 py-2 text-sm font-medium ${activeTab === "description"
                     ? "text-white border-b-2 border-green-500"
                     : "text-gray-400 hover:text-white"
-                }`}
+                  }`}
               >
                 Description
               </button>
               <button
                 onClick={() => setActiveTab("editorial")}
-                className={`px-3 py-2 text-sm font-medium ${
-                  activeTab === "editorial"
+                className={`px-3 py-2 text-sm font-medium ${activeTab === "editorial"
                     ? "text-white border-b-2 border-green-500"
                     : "text-gray-400 hover:text-white"
-                }`}
+                  }`}
               >
                 Editorial
               </button>
               <button
                 onClick={() => setActiveTab("solutions")}
-                className={`px-3 py-2 text-sm font-medium ${
-                  activeTab === "solutions"
+                className={`px-3 py-2 text-sm font-medium ${activeTab === "solutions"
                     ? "text-white border-b-2 border-green-500"
                     : "text-gray-400 hover:text-white"
-                }`}
+                  }`}
               >
                 Solutions
               </button>
               <button
                 onClick={() => setActiveTab("submissions")}
-                className={`px-3 py-2 text-sm font-medium ${
-                  activeTab === "submissions"
+                className={`px-3 py-2 text-sm font-medium ${activeTab === "submissions"
                     ? "text-white border-b-2 border-green-500"
                     : "text-gray-400 hover:text-white"
-                }`}
+                  }`}
               >
                 Submissions
               </button>
@@ -348,7 +400,7 @@ You can return the answer in any order.`,
                 <div className="relative">
                   <select
                     value={selectedLanguage}
-                    onChange={(e) => setSelectedLanguage(e.target.value)}
+                    onChange={(e) => handleLanguageChange(e.target.value)}
                     className="bg-gray-800 border border-gray-600 rounded px-3 py-1 text-sm appearance-none cursor-pointer"
                   >
                     {languages.map((lang) => (
@@ -370,11 +422,11 @@ You can return the answer in any order.`,
 
           {/* Code Editor */}
           <div className="flex-1 relative">
-            <textarea
+            <MonacoEditor
               value={code}
-              onChange={(e) => setCode(e.target.value)}
-              className="w-full h-full bg-gray-900 text-white p-4 font-mono text-sm resize-none border-none outline-none"
-              style={{ fontFamily: 'Monaco, Menlo, "Ubuntu Mono", monospace' }}
+              onChange={handleCodeChange}
+              language={selectedLanguage}
+              height="100%"
             />
           </div>
 
@@ -415,9 +467,8 @@ You can return the answer in any order.`,
                   {testResults.cases.map((testCase, index) => (
                     <div key={index} className="text-sm">
                       <div
-                        className={`flex items-center space-x-2 ${
-                          testCase.passed ? "text-green-400" : "text-red-400"
-                        }`}
+                        className={`flex items-center space-x-2 ${testCase.passed ? "text-green-400" : "text-red-400"
+                          }`}
                       >
                         {testCase.passed ? (
                           <CheckCircle className="h-4 w-4" />

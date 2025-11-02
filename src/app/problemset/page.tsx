@@ -21,6 +21,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import Link from "next/link";
+import Navigation from "../components/Navigation";
 
 const ProblemsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -30,7 +31,17 @@ const ProblemsPage = () => {
   const [sortBy, setSortBy] = useState("id");
   const [sortOrder, setSortOrder] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedLanguages, setSelectedLanguages] = useState<{[key: number]: string}>({});
   const itemsPerPage = 50;
+
+  const programmingLanguages = ["C", "C++", "Java", "Python", "JavaScript", "Go", "Rust"];
+
+  const handleLanguageChange = (problemId: number, language: string) => {
+    setSelectedLanguages(prev => ({
+      ...prev,
+      [problemId]: language
+    }));
+  };
 
   const dsaSheets = [
     {
@@ -443,8 +454,9 @@ const ProblemsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
+      <Navigation />
       {/* Header */}
-      <div className="border-b border-gray-700 px-6 py-4">
+      <div className="border-b border-gray-700 px-6 py-4 pt-20">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-2xl font-bold mb-4">Problems</h1>
 
@@ -604,7 +616,7 @@ const ProblemsPage = () => {
             <div className="grid grid-cols-12 gap-4 items-center text-sm font-medium text-gray-300">
               <div className="col-span-1 text-center">Status</div>
               <div
-                className="col-span-4 flex items-center cursor-pointer hover:text-white"
+                className="col-span-3 flex items-center cursor-pointer hover:text-white"
                 onClick={() => {
                   if (sortBy === "title") {
                     setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -632,6 +644,7 @@ const ProblemsPage = () => {
                 Difficulty
                 <ArrowUpDown className="h-3 w-3 ml-1" />
               </div>
+              <div className="col-span-1 text-center">Language</div>
               <div className="col-span-2 text-center">Frequency</div>
               <div className="col-span-1 text-center">Tags</div>
             </div>
@@ -640,25 +653,27 @@ const ProblemsPage = () => {
           {/* Table Body */}
           <div className="divide-y divide-gray-700 ">
             {displayedProblems.map((problem) => (
-              <Link
-                href={`/problemset/${problem.id}`}
+              <div
                 key={problem.id}
-                className="grid grid-cols-12 gap-4 items-center px-4 py-3 hover:bg-gray-750 cursor-pointer transition-colors"
+                className="grid grid-cols-12 gap-4 items-center px-4 py-3 hover:bg-gray-750 transition-colors"
               >
                 <div className="col-span-1 flex justify-center">
                   {getStatusIcon(problem.status)}
                 </div>
 
-                <div className="col-span-4">
-                  <div className="flex items-center space-x-2">
+                <div className="col-span-3">
+                  <Link
+                    href={`/problemset/${problem.id}`}
+                    className="flex items-center space-x-2 cursor-pointer hover:text-blue-400"
+                  >
                     <span className="text-gray-400 text-sm">{problem.id}.</span>
-                    <span className="text-white hover:text-blue-400">
+                    <span className="text-white">
                       {problem.title}
                     </span>
                     {problem.premium && (
                       <Lock className="h-3 w-3 text-orange-400" />
                     )}
-                  </div>
+                  </Link>
                 </div>
 
                 <div className="col-span-2 text-center text-gray-300">
@@ -673,6 +688,22 @@ const ProblemsPage = () => {
                   >
                     {problem.difficulty}
                   </span>
+                </div>
+
+                <div className="col-span-1 text-center">
+                  <select
+                    value={selectedLanguages[problem.id] || "Python"}
+                    onChange={(e) => handleLanguageChange(problem.id, e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                    autoComplete="off"
+                    className="bg-gray-700 border border-gray-600 rounded px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none cursor-pointer"
+                  >
+                    {programmingLanguages.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {lang}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="col-span-2 text-center">
@@ -701,7 +732,7 @@ const ProblemsPage = () => {
                     )}
                   </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
